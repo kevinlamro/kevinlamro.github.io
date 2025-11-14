@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Consumo Energético - Proyecto ABP</title>
+    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Simulador de Consumo Energético de Servidor</h1>
+            <p>Modelado Matemático del CPU mediante Integrales Definidas</p>
+            <p style="font-size: 0.85em; margin-top: 8px; opacity: 0.8;">Proyecto ABP - Ingeniería de Sistemas</p>
+        </div>
+
+        <div class="content">
+            <div class="controls">
+                <div class="control-section">
+                    <h3>Parámetros del Modelo Cuadrático</h3>
+                    <p style="font-size: 0.85em; color: #666; margin-bottom: 15px;">
+                        P(t) = at² + bt + c
+                    </p>
+
+                    <div class="parameter">
+                        <label>Coeficiente cuadrático (a) W/h²</label>
+                        <input type="range" id="paramA" min="-2" max="2" step="0.01" value="-0.43">
+                        <div class="value-display">
+                            <span>-2.0</span>
+                            <span class="current" id="valueA">-0.43</span>
+                            <span>2.0</span>
+                        </div>
+                    </div>
+
+                    <div class="parameter">
+                        <label>Coeficiente lineal (b) W/h</label>
+                        <input type="range" id="paramB" min="0" max="20" step="0.1" value="11.54">
+                        <div class="value-display">
+                            <span>0</span>
+                            <span class="current" id="valueB">11.54</span>
+                            <span>20</span>
+                        </div>
+                    </div>
+
+                    <div class="parameter">
+                        <label>Término constante (c) W</label>
+                        <input type="range" id="paramC" min="10" max="50" step="0.1" value="20.35">
+                        <div class="value-display">
+                            <span>10</span>
+                            <span class="current" id="valueC">20.35</span>
+                            <span>50</span>
+                        </div>
+                    </div>
+
+                    <button class="button" onclick="calcular()">Actualizar Simulación</button>
+                </div>
+
+                <div class="control-section">
+                    <h3>Configuración de Análisis</h3>
+
+                    <div class="parameter">
+                        <label>Período de análisis (horas)</label>
+                        <input type="number" id="periodo" min="1" max="8760" value="24">
+                    </div>
+
+                    <div class="parameter">
+                        <label>Tarifa eléctrica (USD/kWh)</label>
+                        <input type="number" id="tarifa" min="0.01" max="1" step="0.01" value="0.15">
+                    </div>
+
+                    <div class="preset-buttons">
+                        <button class="button secondary" onclick="cargarPreset('documento')">Valores del Documento</button>
+                        <button class="button secondary" onclick="cargarPreset('eficiente')">Servidor Eficiente</button>
+                        <button class="button secondary" onclick="cargarPreset('intensivo')">Servidor Intensivo</button>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>Nota:</strong> Los valores predeterminados corresponden al modelo cuadrático obtenido en el análisis experimental: P(t) = -0.43t² + 11.54t + 20.35
+                </div>
+            </div>
+
+            <div class="results">
+                <div class="formula-display">
+                    <strong>Modelo:</strong> P(t) = <span id="formulaA">-0.43</span>t² + <span id="formulaB">11.54</span>t + <span id="formulaC">20.35</span>
+                </div>
+
+                <div class="results-grid">
+                    <div class="result-card">
+                        <h4>Energía Total</h4>
+                        <div class="value" id="energiaTotal">0</div>
+                        <div class="unit">kWh</div>
+                    </div>
+
+                    <div class="result-card">
+                        <h4>Costo Estimado</h4>
+                        <div class="value" id="costoTotal">$0.00</div>
+                        <div class="unit">USD</div>
+                    </div>
+
+                    <div class="result-card">
+                        <h4>Potencia Promedio</h4>
+                        <div class="value" id="potenciaProm">0</div>
+                        <div class="unit">Watts</div>
+                    </div>
+
+                    <div class="result-card">
+                        <h4>Potencia Máxima</h4>
+                        <div class="value" id="potenciaMax">0</div>
+                        <div class="unit">Watts</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div id="grafica"></div>
+                </div>
+
+                <div class="cost-breakdown">
+                    <h3>Proyección de Costos Operacionales</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Período</th>
+                                <th>Horas</th>
+                                <th>Energía (kWh)</th>
+                                <th>Costo (USD)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaCostos">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="info-box" style="margin-top: 20px;">
+                    <strong>Interpretación:</strong> Esta simulación calcula la energía total mediante la integral definida E = ∫₀ᵀ P(t)dt. El área bajo la curva de potencia representa la energía consumida. El modelo cuadrático con R² = 0.9579 describe el comportamiento real del CPU con alta precisión.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="simulador.js"></script>
+</body>
+</html>
